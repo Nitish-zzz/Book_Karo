@@ -1,0 +1,201 @@
+<% layout("/layouts/boilerplate.ejs") -%>
+<style>
+.filter-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #ebebeb;
+}
+
+/* Horizontal Scroll Bar */
+.filters-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.filters-wrapper::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+/* Filter Items */
+.filter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.65;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-bottom 0.2s ease;
+  flex-shrink: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid transparent;
+}
+
+.filter i {
+  font-size: 1.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.filter p {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.filter:hover,
+.filter.active {
+  opacity: 1;
+  border-bottom: 2px solid #000;
+}
+
+/* Scroll Buttons */
+.scroll-btn {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.scroll-btn:hover {
+  box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+}
+
+/* Tax Toggle Container */
+.tax-toggle {
+  flex-shrink: 0;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.tax-info{
+    display: none;
+}
+/* Mobile & Small Screen Adaptations */
+@media (max-width: 768px) {
+  .scroll-btn {
+    display: none; /* Native touch scrolling handles it */
+  }
+
+  .tax-toggle {
+    display: none; /* Collapse or move tax toggle to modal/drawer on mobile */
+  }
+}
+</style>
+<div class="filter-container">
+  <!-- Left Scroll Button -->
+  <button class="scroll-btn prev-btn" id="slidePrev" aria-label="Scroll left">
+    <i class="fa-solid fa-chevron-left"></i>
+  </button>
+
+  <!-- Scrollable Filter Wrapper -->
+  <div class="filters-wrapper" id="filtersWrapper">
+    <div class="filter">
+      <div class="icon-box"><i class="fa-solid fa-fire"></i></div>
+      <p>Trending</p>
+    </div>
+    <div class="filter">
+      <div class="icon-box"><i class="fa-solid fa-bed"></i></div>
+      <p>Rooms</p>
+    </div>
+    <div class="filter">
+      <div class="icon-box"><i class="fa-solid fa-mountain-city"></i></div>
+      <p>Iconic Cities</p>
+    </div>
+    <div class="filter">
+      <div class="icon-box"><i class="fa-solid fa-mountain"></i></div>
+      <p>Mountains</p>
+    </div>
+    <div class="filter">
+      <div class="icon-box"><i class="fa-solid fa-fort-awesome"></i></div>
+      <p>Castles</p>
+    </div>
+    <div class="filter">
+      <div class="icon-box"><i class="fa-solid fa-person-swimming"></i></div>
+      <p>Amazing pools</p>
+    </div>
+    <div class="filter">
+      <div class="icon-box"><i class="fa-solid fa-campground"></i></div>
+      <p>Camping</p>
+    </div>
+    <div class="filter">
+      <div class="icon-box"><i class="fa-solid fa-cow"></i></div>
+      <p>Farms</p>
+    </div>
+    <div class="filter">
+      <div class="icon-box"><i class="fa-solid fa-snowflake"></i></div>
+      <p>Arctic</p>
+    </div>
+  </div>
+
+  <!-- Right Scroll Button -->
+  <button class="scroll-btn next-btn" id="slideNext" aria-label="Scroll right">
+    <i class="fa-solid fa-chevron-right"></i>
+  </button>
+
+  <!-- Tax Toggle -->
+  <div class="tax-toggle">
+    <div class="form-check-reverse form-switch">
+      <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
+      <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
+    </div>
+  </div>
+</div>
+    
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+        <%for (let listing of alllisting){%>
+            <a href="/listings/<%=listing._id%>" class="listing-link">
+            <div class="card col listing-card" >
+                <img src="<%=listing.image.url%>" class="card-img-top" alt=" listing image" style="height: 20rem;">
+                <div class="card-img-overlay">abcd</div>
+
+                    <div class="card-body">
+                        <p class="card-text">
+                            <b><%=listing.title%></b>
+                            <br>
+                            &#x20B9;<%= listing.price.toLocaleString('en-IN') %> <i>Per Night</i>
+                            <i class="tax-info">&nbsp; &nbsp; +18% GST</i>
+                        </p>
+                    </div>
+            </div>
+        </a>
+        <%}%>  
+    </div>
+</body>
+
+
+<script>
+    let taxswitch = document.getElementById("switchCheckDefault");
+    taxswitch.addEventListener("click",()=>{
+       let taxInfo = document.getElementsByClassName("tax-info");
+    //    console.log(taxInfo); 
+        for(info of taxInfo){
+            if(info.style.display != "inline"){
+                info.style.display = "inline";
+            }else{
+                info.style.display = "none";
+            }
+            
+        }
+    });
+</script>

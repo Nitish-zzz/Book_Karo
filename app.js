@@ -124,8 +124,8 @@ app.use("/listings/:id/reviews",reviewROuter);
 
 app.use("/",userRouter);
 
-app.use((req, res) => {
-    res.status(404).send("Page not found");
+app.all("*", (req, res, next) => {
+  next(new ExpressError(404, "Page Not Found"));
 });
 
 // app.use((err,req,res,next)=>{

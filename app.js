@@ -16,7 +16,11 @@ const reviewROuter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const port = process.env.PORT || 8080;
 const session = require("express-session");
-const MongoStore = require("connect-mongo");
+// const MongoStore = require("connect-mongo");
+// ✅ Universal CJS/ESM resolver:
+const connectMongo = require("connect-mongo");
+const MongoStore = connectMongo.create ? connectMongo : (connectMongo.default || connectMongo.MongoStore || connectMongo);
+
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require('passport-local');
@@ -53,7 +57,7 @@ main().then((res)=>{console.log("Connected to the Wonderlust DB .")}).catch((err
 const store = MongoStore.create({
   mongoUrl : atlas_dburl,
   crypto :{
-    secret:process.env.SECRETE,
+    secret:process.env.SECRETE || "fallbacksecret",
   },
   touchAfter:24*3600,  
 });
@@ -65,7 +69,7 @@ store.on("error",(err)=>{
 
 const sessionoptions = {
   store,
-  secret:process.env.SECRETE,
+  secret:process.env.SECRETE || "fallbacksecret",
   resave:false,
   saveUninitialized:true,
   cookie:{

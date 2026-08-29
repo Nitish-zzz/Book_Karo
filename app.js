@@ -14,9 +14,9 @@ const ExpressError = require("./utils/ExpressError.js");
 const listingROuter = require("./routes/listing.js");
 const reviewROuter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
-const port = 8080; 
+const port = process.env.PORT || 8080;
 const session = require("express-session");
-const MongoStore = require('connect-mongo').default;
+const MongoStore = require("connect-mongo");
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require('passport-local');
@@ -124,10 +124,19 @@ app.use((req, res) => {
     res.status(404).send("Page not found");
 });
 
-app.use((err,req,res,next)=>{
-  let {statuscode = 500,message = "Some Unknown Error occured " }= err;
-  // res.status(statuscode).send(message);
-  res.status(statuscode).render("error.ejs",{err});
+// app.use((err,req,res,next)=>{
+//   let {statuscode = 500,message = "Some Unknown Error occured " }= err;
+//   // res.status(statuscode).send(message);
+//   res.status(statuscode).render("error.ejs",{err});
+// });
+
+app.use((err, req, res, next) => {
+  // If response headers were already sent, delegate to default Express error handler
+  if (res.headersSent) {
+    return next(err);
+  }
+  let { statuscode = 500, message = "Some Unknown Error occured " } = err;
+  res.status(statuscode).render("error.ejs", { err });
 });
 
 app.listen(port,()=>{
